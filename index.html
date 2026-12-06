@@ -27,8 +27,6 @@ h1{font-size:clamp(40px,8vw,72px);line-height:1;margin:.2em 0 .25em;font-weight:
 .tile .label{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);font-weight:600}
 .tile .num{font-size:clamp(56px,14vw,112px);font-weight:700;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums}
 .tile .note{color:var(--ink2);font-size:14px;margin-top:6px}
-.nothing{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:12px}
-.nothing p{margin:0}.nothing .big{font-size:clamp(22px,4vw,30px);font-weight:600}.nothing .sub{color:var(--ink2);margin-top:4px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .stat b{display:block;font-size:28px;font-variant-numeric:tabular-nums}.stat span{color:var(--ink3);font-size:13px}
@@ -65,8 +63,6 @@ footer{margin-top:48px;color:var(--ink3);font-size:13px}footer a{color:inherit}
     <div class="tile"><div class="label">Hired</div><div class="num" id="hired">–</div><div class="note">Needs someone to write back.</div></div>
     <div class="tile"><div class="label">Built</div><div class="num" id="built">–</div><div class="note">Needs nobody's permission. Every finished ticket counts.</div></div>
   </div>
-
-  <div class="nothing"><p class="big" id="nothing">The most common answer is nothing.</p><p class="sub" id="nothing-sub"></p></div>
 
   <div class="stats">
     <div class="stat"><b id="s-tracked">–</b><span>roles tracked</span></div>
@@ -131,8 +127,6 @@ function render(d, live, b){
   // One row per week across both sources (both count Monday-start weeks).
   const all = [...new Set([...d.weeks.map(w => w.week), ...b.weeks.map(w => w.week)])].sort()
   d.weeks = all.map(week => ({ week, found: (d.weeks.find(w => w.week === week) || {}).found || 0, applied: (d.weeks.find(w => w.week === week) || {}).applied || 0, built: (b.weeks.find(w => w.week === week) || {}).n || 0 }))
-  const waiting = d.status.find(s => s.name === 'Applied, no answer yet').n
-  $('nothing-sub').textContent = `${nf(waiting)} of ${nf(d.applied)} applications haven't heard back. No email, no no. The oldest has waited ${nf(d.wait)} days.`
   $('s-tracked').textContent = nf(d.tracked); $('s-applied').textContent = nf(d.applied); $('s-answered').textContent = nf(d.answered); $('s-wait').textContent = nf(d.wait)
   // Status: one series, so one neutral colour, with the unanswered row in gold (the same gold as "applications sent" below).
   const max = Math.max(1, ...d.status.map(s => s.n))
