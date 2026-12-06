@@ -49,57 +49,77 @@ table{border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
 .empty{color:var(--ink3)}.built-line{margin:0;font-size:18px}.built-line b{font-size:28px;font-variant-numeric:tabular-nums}
 footer{margin-top:48px;color:var(--ink3);font-size:13px}footer a{color:inherit}
 .theme{position:fixed;bottom:12px;right:12px;background:var(--panel);color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
-header{position:relative}
-.charla{position:absolute;top:-8px;right:0;width:190px;animation:roll 9s ease-in-out infinite}
-.charla .sip{transform-origin:150px 150px;animation:sip 6s ease-in-out infinite}
+header{position:relative;min-height:236px}
+.charla{position:absolute;top:-20px;right:-12px;width:270px;animation:roll 9s ease-in-out infinite}
+.charla .sip{transform-origin:170px 178px;animation:sip 6s ease-in-out infinite}
 .charla .steam path{animation:steam 3s ease-in-out infinite;opacity:0}.charla .steam path:nth-child(2){animation-delay:1s}.charla .steam path:nth-child(3){animation-delay:2s}
-.charla .lids{animation:blink 5s infinite;transform-origin:center 78px;transform-box:fill-box}
-.charla .head{transform-origin:100px 118px;animation:nod 6s ease-in-out infinite}
-@keyframes roll{0%,100%{transform:translateX(0)}50%{transform:translateX(-46px)}}
-@keyframes sip{0%,35%,100%{transform:rotate(0)}45%,62%{transform:rotate(-58deg) translate(-6px,-6px)}72%{transform:rotate(0)}}
-@keyframes nod{0%,40%,100%{transform:rotate(0)}50%,60%{transform:rotate(-5deg)}}
+.charla .lids{animation:blink 5s infinite;transform-origin:center;transform-box:fill-box}
+.charla .head{transform-origin:111px 140px;animation:nod 6s ease-in-out infinite}
+@keyframes roll{0%,100%{transform:translateX(0)}50%{transform:translateX(-64px)}}
+@keyframes sip{0%,35%,100%{transform:rotate(0)}45%,62%{transform:rotate(-30deg) translate(-20px,-4px)}72%{transform:rotate(0)}}
+@keyframes nod{0%,40%,100%{transform:rotate(0)}50%,60%{transform:rotate(4deg)}}
 @keyframes steam{0%{opacity:0;transform:translateY(4px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-14px)}}
 @keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
 @media (prefers-reduced-motion:reduce){.charla,.charla *{animation:none!important}}
-@media (max-width:820px){.charla{width:140px;top:-4px}.lede{max-width:calc(100% - 120px)}}
-@media (max-width:640px){main{padding-top:16px}.charla{position:relative;display:block;top:auto;right:auto;width:128px;margin:0 0 4px auto}.lede{max-width:none}.stats{grid-template-columns:1fr 1fr}.bars{grid-template-columns:110px 1fr}.bars .name{font-size:13px}}
+@media (max-width:1000px){.lede{max-width:calc(100% - 230px)}}
+@media (max-width:820px){.charla{width:210px;top:-16px}.lede{max-width:calc(100% - 180px)}}
+@media (max-width:640px){main{padding-top:16px}header{min-height:0}.charla{position:relative;display:block;top:auto;right:auto;width:190px;margin:0 0 4px auto}.lede{max-width:none}.stats{grid-template-columns:1fr 1fr}.bars{grid-template-columns:110px 1fr}.bars .name{font-size:13px}}
 </style>
 </head>
 <body>
 <button class="theme" type="button" aria-label="Switch light or dark">◐</button>
 <main>
 <header>
-  <svg class="charla" viewBox="0 0 220 200" role="img" aria-label="A cartoon of Charla at her laptop, sipping coffee">
-    <!-- Drawn here in code, from Charla's own look: long wavy brown hair, cream cable-knit sweater with green cuffs, a long necklace, a small sprig on her neck. -->
+  <svg class="charla" viewBox="0 0 240 224" role="img" aria-label="A cartoon of Charla at her laptop, sipping coffee">
+    <!-- Drawn here in code from Charla's own photos: auburn-brown hair up in a messy bun with loose waves, sunglasses on her
+         head, brown eyes, a stud above her lip, a floral tattoo across her throat, dark hoops, a long chain with an oval
+         rose-quartz pendant, and a dark green top. -->
     <g class="head">
-      <path d="M58 70 C50 120 46 150 52 178 L148 178 C154 150 150 120 142 70 C136 30 64 30 58 70Z" fill="#4a2d1c"/>
-      <path d="M62 132 C56 150 56 166 60 178 L140 178 C144 166 144 150 138 132 C126 124 74 124 62 132Z" fill="#efe6d3"/>
-      <g stroke="#d7c9ad" stroke-width="2" fill="none"><path d="M82 140 q6 6 0 12 q-6 6 0 12"/><path d="M118 140 q6 6 0 12 q-6 6 0 12"/></g>
-      <rect x="90" y="104" width="20" height="26" rx="8" fill="#f0cdb2"/>
-      <path d="M104 126 q-2 -8 1 -16" stroke="#3b4a5a" stroke-width="1.2" fill="none" opacity=".6"/>
-      <path d="M88 128 Q100 168 112 128" stroke="#1a1a1a" stroke-width="1.5" fill="none"/><circle cx="100" cy="160" r="2.6" fill="#2a2a2a"/>
-      <ellipse cx="100" cy="82" rx="28" ry="33" fill="#f0cdb2"/>
-      <ellipse cx="86" cy="92" rx="6" ry="3.5" fill="#e88c78" opacity=".3"/><ellipse cx="114" cy="92" rx="6" ry="3.5" fill="#e88c78" opacity=".3"/>
-      <g><ellipse cx="90" cy="79" rx="4.5" ry="3" fill="#fff"/><circle cx="91" cy="79.5" r="2.2" fill="#3a2414"/><ellipse cx="110" cy="79" rx="4.5" ry="3" fill="#fff"/><circle cx="111" cy="79.5" r="2.2" fill="#3a2414"/></g>
-      <g class="lids" fill="#f0cdb2"><rect x="85" y="75" width="10" height="8"/><rect x="105" y="75" width="10" height="8"/></g>
-      <path d="M84 72 q6 -3 11 0 M105 72 q6 -3 11 0" stroke="#4a2d1c" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M93 99 q7 5 14 0" stroke="#b4565a" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M90 50 C110 42 132 54 132 80 C134 110 128 130 140 160 C130 158 124 150 122 140 C120 120 122 96 114 74 C108 60 98 56 84 62 C78 66 74 74 72 80 C70 64 76 54 90 50Z" fill="#4a2d1c"/>
-      <path d="M88 52 C74 56 70 72 70 92 C70 118 64 138 62 160 C70 156 74 148 76 136 C78 116 76 96 80 76Z" fill="#4a2d1c"/>
+      <path d="M78 80 C72 50 92 32 112 32 C136 32 152 50 146 82 C148 98 146 112 142 122 C136 112 134 100 134 92 L90 92 C88 104 86 114 82 122 C76 108 76 94 78 80Z" fill="#6b3f22"/>
+      <path d="M58 224 C58 168 72 138 100 132 L122 132 C150 138 164 168 164 224Z" fill="#1f4a37"/>
+      <rect x="99" y="104" width="24" height="32" rx="9" fill="#efc4a8"/>
+      <g stroke="#4b4f58" stroke-width="1" fill="none" opacity=".8">
+        <circle cx="111" cy="122" r="5.5"/><circle cx="111" cy="122" r="2"/>
+        <path d="M111 116.5 q4 -5 7 -1.5 M111 116.5 q-4 -5 -7 -1.5 M116.5 122 q5 2 3.5 6 M105.5 122 q-5 2 -3.5 6 M103 128 q4 3 8 1 M119 128 q-4 3 -8 1"/>
+      </g>
+      <path d="M97 132 Q111 144 125 132" stroke="#173a2b" stroke-width="2.5" fill="none"/>
+      <path d="M101 131 Q105 164 111 171 Q117 164 121 131" stroke="#c9cfd6" stroke-width="1" fill="none"/>
+      <ellipse cx="111" cy="177" rx="5.5" ry="7.5" fill="#e2b1b9" stroke="#8a8f96" stroke-width="1.6"/>
+      <ellipse cx="81" cy="86" rx="4.5" ry="7.5" fill="#efc4a8"/><ellipse cx="141" cy="86" rx="4.5" ry="7.5" fill="#efc4a8"/>
+      <circle cx="81" cy="97" r="3.4" stroke="#20242b" stroke-width="1.6" fill="none"/><circle cx="141" cy="97" r="3.4" stroke="#20242b" stroke-width="1.6" fill="none"/>
+      <ellipse cx="111" cy="83" rx="29" ry="34" fill="#efc4a8"/>
+      <ellipse cx="96" cy="94" rx="6" ry="3.4" fill="#e08a78" opacity=".28"/><ellipse cx="126" cy="94" rx="6" ry="3.4" fill="#e08a78" opacity=".28"/>
+      <g><ellipse cx="100" cy="81" rx="5.2" ry="3.4" fill="#fff"/><circle cx="101" cy="81.5" r="2.6" fill="#4a2a16"/><circle cx="101.8" cy="80.6" r=".8" fill="#fff"/>
+         <ellipse cx="122" cy="81" rx="5.2" ry="3.4" fill="#fff"/><circle cx="123" cy="81.5" r="2.6" fill="#4a2a16"/><circle cx="123.8" cy="80.6" r=".8" fill="#fff"/></g>
+      <path d="M94.5 79.5 q5.5 -3.6 11 0 M116.5 79.5 q5.5 -3.6 11 0" stroke="#2a1a10" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <g class="lids" fill="#efc4a8"><rect x="94" y="76.5" width="12" height="9"/><rect x="116" y="76.5" width="12" height="9"/></g>
+      <path d="M93 72 q7 -4.5 13 -1 M116 71 q7 -3.5 13 1" stroke="#4a2a16" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M112 84 q-3 8 1 10" stroke="#d49c82" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M102 101 q10 5 18 -2" stroke="#c4686a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="104" cy="97.5" r="1.3" fill="#e4e8ec"/>
+      <path d="M118 48 C104 46 88 54 82 70 C80 78 80 88 82 98 C85 88 88 76 96 66 C104 58 114 56 126 58 C136 60 142 68 143 82 C146 70 141 56 128 50Z" fill="#6b3f22"/>
+      <path d="M83 86 C77 98 82 110 77 124 C84 118 88 108 88 98Z M139 86 C145 98 140 110 146 122 C140 118 135 108 135 98Z" fill="#6b3f22"/>
+      <path d="M99 46 C94 30 105 17 118 19 C131 21 136 33 129 46 C122 41 107 41 99 46Z" fill="#6b3f22"/>
+      <path d="M104 26 q-6 -6 -2 -12 M126 24 q6 -4 4 -11 M116 19 q2 -6 -1 -9" stroke="#6b3f22" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M90 62 C96 56 106 54 114 56 M122 54 C130 55 136 60 138 66" stroke="#8b5530" stroke-width="1.6" fill="none" opacity=".7"/>
+      <g fill="#33404d" opacity=".95"><rect x="91" y="41" width="17" height="9.5" rx="4.5" transform="rotate(-6 99 45)"/><rect x="114" y="39.5" width="17" height="9.5" rx="4.5" transform="rotate(4 122 44)"/></g>
+      <path d="M108 45 q3 -2 6 -1" stroke="#33404d" stroke-width="1.6" fill="none"/>
     </g>
     <g class="sip">
-      <path d="M150 150 C140 160 128 168 118 172" stroke="#efe6d3" stroke-width="13" stroke-linecap="round" fill="none"/>
-      <rect x="146" y="141" width="10" height="13" rx="3" fill="#2f4a3a"/>
-      <g transform="translate(150 118)"><rect x="0" y="6" width="18" height="22" rx="3" fill="#2a9fb5"/><path d="M18 11 q8 0 8 7 q0 7 -8 7" stroke="#2a9fb5" stroke-width="3" fill="none"/><ellipse cx="3" cy="20" rx="5" ry="6" fill="#f0cdb2"/>
+      <path d="M150 156 C160 164 166 170 170 178" stroke="#1f4a37" stroke-width="15" stroke-linecap="round" fill="none"/>
+      <path d="M170 178 C171 160 170 140 168 124" stroke="#efc4a8" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <path d="M170 166 q3 -8 1 -16" stroke="#4b4f58" stroke-width="1" fill="none" opacity=".7"/>
+      <g transform="translate(156 92)"><rect x="0" y="6" width="20" height="24" rx="3.5" fill="#2a9fb5"/><path d="M20 11 q9 0 9 7.5 q0 7.5 -9 7.5" stroke="#2a9fb5" stroke-width="3.2" fill="none"/><ellipse cx="6" cy="27" rx="7" ry="6" fill="#efc4a8"/>
         <g class="steam" stroke="#9fb5c4" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M5 2 q-3 -4 0 -8"/><path d="M10 2 q-3 -4 0 -8"/><path d="M15 2 q-3 -4 0 -8"/></g></g>
     </g>
-    <path d="M60 176 C70 168 82 170 90 176" stroke="#efe6d3" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path d="M66 196 C76 186 88 186 96 192" stroke="#1f4a37" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <ellipse cx="98" cy="193" rx="7" ry="5" fill="#efc4a8"/>
     <g>
-      <path d="M44 150 L112 150 L120 182 L36 182Z" fill="#8a97a6"/><path d="M47 153 L109 153 L116 180 L40 180Z" fill="#6f7d8c"/>
-      <circle cx="78" cy="166" r="5" fill="#ffd27a"/><circle cx="78" cy="166" r="9" stroke="#ffd27a" stroke-width="1" fill="none" opacity=".6"/>
-      <rect x="24" y="182" width="112" height="6" rx="3" fill="#a9b4c0"/>
+      <path d="M50 168 L126 168 L134 206 L42 206Z" fill="#8a97a6"/><path d="M53 171 L123 171 L130 204 L46 204Z" fill="#6f7d8c"/>
+      <circle cx="88" cy="187" r="5.5" fill="#ffd27a"/><circle cx="88" cy="187" r="10" stroke="#ffd27a" stroke-width="1" fill="none" opacity=".6"/>
+      <rect x="30" y="206" width="114" height="6" rx="3" fill="#a9b4c0"/>
     </g>
-    <rect x="0" y="188" width="220" height="12" rx="4" fill="#6b4430"/>
+    <rect x="0" y="212" width="240" height="12" rx="4" fill="#6b4430"/>
   </svg>
   <div class="kicker">Charla in Orbit · a live scoreboard</div>
   <h1>Hired vs Built</h1>
