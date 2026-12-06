@@ -1,0 +1,30 @@
+name: Built count
+# Every six hours, save how many tickets are finished (counts only) to data/built.json, which the page reads.
+# The address it reads from is the repository secret BUILT_URL. Public repository: Actions minutes are free.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  built:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the count
+        env:
+          BUILT_URL: ${{ secrets.BUILT_URL }}
+        run: |
+          if [ -z "$BUILT_URL" ]; then echo "BUILT_URL isn't set; nothing to do."; exit 0; fi
+          curl -fsS --max-time 30 "$BUILT_URL" -o built.new.json
+          # Keep only the three expected fields, and only if the count is a number.
+          jq -e '{built, weeks: [.weeks[] | {week, n}], as_of} | select(.built | type == "number")' built.new.json > data/built.json
+          rm built.new.json
+      - name: Save it if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/built.json
+          git diff --cached --quiet || (git commit -m "Built count, $(date -u +%Y-%m-%d)" && git push)

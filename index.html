@@ -10,10 +10,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Charla in Orbit colours. Series colours checked with the dataviz validator (lightness band, chroma, colour-blind and
-   normal-vision separation, contrast): dark #2a9fb5 / #d08f22 on #0b1622, light #0e8fa6 / #b7791f on #fbf8f1. */
-:root{--bg:#fbf8f1;--panel:#ffffff;--ink:#14202b;--ink2:#4a5a68;--ink3:#7a8794;--line:#e4ddd0;--found:#0e8fa6;--applied:#b7791f;--rest:#b9c2ca;--gold:#9a6a12}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1622;--panel:#102031;--ink:#eef4f8;--ink2:#b3c4d1;--ink3:#7f95a6;--line:#1e3347;--found:#2a9fb5;--applied:#d08f22;--rest:#3c5266;--gold:#ffd27a}}
-:root[data-theme="dark"]{--bg:#0b1622;--panel:#102031;--ink:#eef4f8;--ink2:#b3c4d1;--ink3:#7f95a6;--line:#1e3347;--found:#2a9fb5;--applied:#d08f22;--rest:#3c5266;--gold:#ffd27a}
+   normal-vision separation, contrast): dark #2a9fb5 / #d08f22 / #8a7be0 on #0b1622, light #0e8fa6 / #b7791f / #6b5bd0 on
+   #fbf8f1. Dark blue vs purple is 7.9 for deutan colour-blindness, so the bars keep a fixed order with gaps, a legend
+   and a table view as well. */
+:root{--bg:#fbf8f1;--panel:#ffffff;--ink:#14202b;--ink2:#4a5a68;--ink3:#7a8794;--line:#e4ddd0;--found:#0e8fa6;--applied:#b7791f;--built:#6b5bd0;--rest:#b9c2ca;--gold:#9a6a12}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1622;--panel:#102031;--ink:#eef4f8;--ink2:#b3c4d1;--ink3:#7f95a6;--line:#1e3347;--found:#2a9fb5;--applied:#d08f22;--built:#8a7be0;--rest:#3c5266;--gold:#ffd27a}}
+:root[data-theme="dark"]{--bg:#0b1622;--panel:#102031;--ink:#eef4f8;--ink2:#b3c4d1;--ink3:#7f95a6;--line:#1e3347;--found:#2a9fb5;--applied:#d08f22;--built:#8a7be0;--rest:#3c5266;--gold:#ffd27a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif}
 main{max-width:960px;margin:0 auto;padding:40px 16px 64px}
@@ -46,7 +48,7 @@ details{margin-top:10px;font-size:14px;color:var(--ink2)}summary{cursor:pointer;
 table{border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left}
 .built{list-style:none;margin:0;padding:0}.built li{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}.built li:last-child{border:0}
 .built time{color:var(--ink3);font-variant-numeric:tabular-nums;min-width:92px}.built a{color:var(--found)}
-.empty{color:var(--ink3)}
+.empty{color:var(--ink3)}.built-line{margin:0;font-size:18px}.built-line b{font-size:28px;font-variant-numeric:tabular-nums}
 footer{margin-top:48px;color:var(--ink3);font-size:13px}footer a{color:inherit}
 .theme{position:fixed;top:12px;right:12px;background:var(--panel);color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
 @media (max-width:640px){main{padding-top:64px}.stats{grid-template-columns:1fr 1fr}.bars{grid-template-columns:110px 1fr}.bars .name{font-size:13px}}
@@ -61,7 +63,7 @@ footer{margin-top:48px;color:var(--ink3);font-size:13px}footer a{color:inherit}
 
   <div class="score" aria-label="Scoreboard">
     <div class="tile"><div class="label">Hired</div><div class="num" id="hired">–</div><div class="note">Needs someone to write back.</div></div>
-    <div class="tile"><div class="label">Built</div><div class="num" id="built">–</div><div class="note">Needs nobody's permission.</div></div>
+    <div class="tile"><div class="label">Built</div><div class="num" id="built">–</div><div class="note">Needs nobody's permission. Every finished ticket counts.</div></div>
   </div>
 
   <div class="nothing"><p class="big" id="nothing">The most common answer is nothing.</p><p class="sub" id="nothing-sub"></p></div>
@@ -82,10 +84,10 @@ footer{margin-top:48px;color:var(--ink3);font-size:13px}footer a{color:inherit}
 
   <section>
     <h2>Week by week</h2>
-    <p>Roles found and applications sent, by the week they happened.</p>
+    <p>Roles found, applications sent and tickets finished, by the week they happened.</p>
     <div class="chart" id="weekly-wrap">
-      <div class="legend"><span><i style="background:var(--found)"></i>Roles found</span><span><i style="background:var(--applied)"></i>Applications sent</span></div>
-      <svg id="weekly" width="100%" height="240" role="img" aria-label="Roles found and applications sent, per week"></svg>
+      <div class="legend"><span><i style="background:var(--found)"></i>Roles found</span><span><i style="background:var(--applied)"></i>Applications sent</span><span><i style="background:var(--built)"></i>Tickets finished</span></div>
+      <svg id="weekly" width="100%" height="240" role="img" aria-label="Roles found, applications sent and tickets finished, per week"></svg>
       <div class="tip" id="tip"></div>
       <details><summary>See these numbers as a table</summary><table id="weekly-table"></table></details>
     </div>
@@ -93,8 +95,8 @@ footer{margin-top:48px;color:var(--ink3);font-size:13px}footer a{color:inherit}
 
   <section>
     <h2>Built</h2>
-    <p>The column I can actually move. Nobody has to write back for me to build something tonight.</p>
-    <div class="chart"><ul class="built" id="built-list"></ul></div>
+    <p>The column I can actually move. Nobody has to write back for me to build something tonight: every ticket my AI build crew and I finish counts, the week it's done.</p>
+    <div class="chart"><p class="built-line" id="built-line"></p></div>
   </section>
 
   <footer><p id="asof"></p><p>Counts only: no company, person or posting is named here. Made by <a href="https://www.instagram.com/charlainorbit/">@charlainorbit</a>.</p></footer>
@@ -103,6 +105,7 @@ footer{margin-top:48px;color:var(--ink3);font-size:13px}footer a{color:inherit}
 // Where the numbers come from: the "Public counts" tab of the tracker, published to the web as CSV (File > Share >
 // Publish to web > that tab only > CSV). Paste its link here. Until then the page shows data/snapshot.csv.
 const SHEET_CSV = ''
+// Built: finished tickets, saved to data/built.json by the scheduled job in .github/workflows/built.yml.
 
 const $ = id => document.getElementById(id)
 const nf = n => Number(n || 0).toLocaleString()
@@ -111,21 +114,23 @@ function parseCSV(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;
 function read(rows){
   const byLabel = l => { const r = rows.find(x => (x[0] || '').trim() === l); return r ? r[1] : '' }
   const head = rows.find(x => x.includes('Week starting')) || [], hi = rows.indexOf(head)
-  const wc = head.indexOf('Week starting'), bc = head.indexOf('Built: date')
+  const wc = head.indexOf('Week starting')
   const below = rows.slice(hi + 1)
   const weeks = wc < 0 ? [] : below.filter(x => x[wc]).map(x => ({ week: x[wc], found: +x[wc + 1] || 0, applied: +x[wc + 2] || 0 }))
-  const built = bc < 0 ? [] : below.filter(x => x[bc + 1]).map(x => ({ date: x[bc], what: x[bc + 1], link: x[bc + 2] }))
   const STATUS = ['Found, not applied', 'Applied, no answer yet', 'Screening', 'Interviewing', 'Offer', 'Hired', 'Rejected', 'Declined to apply', 'Posting closed']
   // The scoreboard rows come first on the tab, so "Hired" there is the score; the status row of the same name is below the header.
   const statusRows = rows.slice(rows.findIndex(x => x[0] === 'Status') + 1)
   const status = STATUS.map(name => ({ name, n: +((statusRows.find(x => x[0] === name) || [])[1] || 0) }))
-  return { hired: byLabel('Hired'), built: byLabel('Built'), status, weeks, builtList: built,
+  return { hired: byLabel('Hired'), status, weeks,
     tracked: byLabel('Total roles tracked'), applied: byLabel('Applications sent'),
     answered: byLabel('Answered (screening, interview, offer, hired or rejected)'),
     wait: byLabel('Days the oldest unanswered application has waited'), asof: byLabel('As of') }
 }
-function render(d, live){
-  $('hired').textContent = nf(d.hired); $('built').textContent = nf(d.built)
+function render(d, live, b){
+  $('hired').textContent = nf(d.hired); $('built').textContent = nf(b.built)
+  // One row per week across both sources (both count Monday-start weeks).
+  const all = [...new Set([...d.weeks.map(w => w.week), ...b.weeks.map(w => w.week)])].sort()
+  d.weeks = all.map(week => ({ week, found: (d.weeks.find(w => w.week === week) || {}).found || 0, applied: (d.weeks.find(w => w.week === week) || {}).applied || 0, built: (b.weeks.find(w => w.week === week) || {}).n || 0 }))
   const waiting = d.status.find(s => s.name === 'Applied, no answer yet').n
   $('nothing-sub').textContent = `${nf(waiting)} of ${nf(d.applied)} applications haven't heard back. No email, no no. The oldest has waited ${nf(d.wait)} days.`
   $('s-tracked').textContent = nf(d.tracked); $('s-applied').textContent = nf(d.applied); $('s-answered').textContent = nf(d.answered); $('s-wait').textContent = nf(d.wait)
@@ -134,21 +139,21 @@ function render(d, live){
   $('status').innerHTML = d.status.map(s => `<div class="name">${s.name}</div><div class="track" title="${s.name}: ${s.n}"><div class="bar${s.name === 'Applied, no answer yet' ? ' applied' : ''}" style="width:${(s.n / max) * 88}%"></div><span class="val" style="left:${(s.n / max) * 88}%">${nf(s.n)}</span></div>`).join('')
   $('status-table').innerHTML = '<tr><th>Status</th><th>Roles</th></tr>' + d.status.map(s => `<tr><td>${s.name}</td><td>${nf(s.n)}</td></tr>`).join('')
   weekly(d.weeks)
-  $('weekly-table').innerHTML = '<tr><th>Week starting</th><th>Roles found</th><th>Applications sent</th></tr>' + d.weeks.map(w => `<tr><td>${w.week}</td><td>${w.found}</td><td>${w.applied}</td></tr>`).join('')
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
-  $('built-list').innerHTML = d.builtList.length ? d.builtList.map(b => `<li><time>${esc(b.date)}</time><span>${/^https:\/\//.test(b.link) ? `<a href="${esc(b.link)}" rel="noopener">${esc(b.what)}</a>` : esc(b.what)}</span></li>`).join('') : '<li class="empty">Nothing on the list yet. Tomorrow, how an idea gets into this column.</li>'
-  $('asof').textContent = `${live ? 'Live from my tracker' : 'From a saved copy of my tracker'}, as of ${d.asof}.`
+  $('weekly-table').innerHTML = '<tr><th>Week starting</th><th>Roles found</th><th>Applications sent</th><th>Tickets finished</th></tr>' + d.weeks.map(w => `<tr><td>${w.week}</td><td>${w.found}</td><td>${w.applied}</td><td>${w.built}</td></tr>`).join('')
+  const recent = b.weeks.slice(-1)[0]
+  $('built-line').innerHTML = `<b>${nf(b.built)}</b> tickets finished in all${recent ? `, ${nf(recent.n)} of them in the week of ${recent.week}` : ''}.`
+  $('asof').textContent = `${live ? 'Live from my tracker' : 'From a saved copy of my tracker'}, as of ${d.asof}. Tickets finished as of ${b.as_of}.`
 }
 // Grouped columns, one shared count axis (both series are counts of the same thing), 2px gap between the pair.
 function weekly(weeks){
   const svg = $('weekly'), W = svg.clientWidth || 800, H = 240, L = 32, B = 28, T = 10
-  const max = Math.max(1, ...weeks.flatMap(w => [w.found, w.applied])), step = Math.ceil(max / 4)
-  const y = v => H - B - (v / (step * 4)) * (H - B - T), band = (W - L) / Math.max(1, weeks.length), bw = Math.max(3, Math.min(18, band / 2 - 4))
+  const max = Math.max(1, ...weeks.flatMap(w => [w.found, w.applied, w.built])), step = Math.ceil(max / 4)
+  const y = v => H - B - (v / (step * 4)) * (H - B - T), band = (W - L) / Math.max(1, weeks.length), bw = Math.max(3, Math.min(14, band / 3 - 4))
   let s = ''
   for (let i = 0; i <= 4; i++) s += `<line x1="${L}" x2="${W}" y1="${y(i * step)}" y2="${y(i * step)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(i * step) + 4}" text-anchor="end">${i * step}</text>`
   weeks.forEach((w, i) => {
     const cx = L + band * i + band / 2
-    for (const [k, v, dx] of [['found', w.found, -bw - 1], ['applied', w.applied, 1]]) {
+    for (const [k, v, dx] of [['found', w.found, -bw * 1.5 - 2], ['applied', w.applied, -bw / 2], ['built', w.built, bw / 2 + 2]]) {
       const h = H - B - y(v)
       if (v > 0) s += `<path d="M${cx + dx},${H - B} v${-h + 4} q0,-4 4,-4 h${bw - 8} q4,0 4,4 v${h - 4} z" fill="var(--${k})"/>`
     }
@@ -158,14 +163,16 @@ function weekly(weeks){
   svg.innerHTML = s
   const tip = $('tip'), wrap = $('weekly-wrap')
   svg.onmousemove = e => { const i = e.target.dataset?.i; if (i == null) { tip.style.opacity = 0; return } const w = weeks[i], r = wrap.getBoundingClientRect()
-    tip.innerHTML = `Week of ${w.week}<br>${w.found} found · ${w.applied} sent`; tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 150) + 'px'; tip.style.top = (e.clientY - r.top - 40) + 'px'; tip.style.opacity = 1 }
+    tip.innerHTML = `Week of ${w.week}<br>${w.found} found · ${w.applied} sent · ${w.built} finished`; tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 150) + 'px'; tip.style.top = (e.clientY - r.top - 40) + 'px'; tip.style.opacity = 1 }
   svg.onmouseleave = () => { tip.style.opacity = 0 }
 }
 async function load(){
   let text = null, live = false
   if (SHEET_CSV) try { const r = await fetch(SHEET_CSV, { cache: 'no-store' }); if (r.ok) { text = await r.text(); live = true } } catch {}
   if (!text) text = await (await fetch('data/snapshot.csv', { cache: 'no-store' })).text()
-  const d = read(parseCSV(text)); render(d, live); window.onresize = () => weekly(d.weeks)
+  let b = { built: 0, weeks: [], as_of: '' }
+  try { const r = await fetch('data/built.json', { cache: 'no-store' }); if (r.ok) b = await r.json() } catch {}
+  const d = read(parseCSV(text)); render(d, live, b); window.onresize = () => weekly(d.weeks)
 }
 load()
 const root = document.documentElement
