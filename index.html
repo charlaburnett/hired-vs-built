@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hired vs Built</title>
+<meta name="description" content="A live scoreboard of one job search: counts only, no companies named.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%230b1622%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275%27 fill=%27%23ffd27a%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Charla in Orbit colours. Series colours checked with the dataviz validator (lightness band, chroma, colour-blind and
+   normal-vision separation, contrast): dark #2a9fb5 / #d08f22 on #0b1622, light #0e8fa6 / #b7791f on #fbf8f1. */
+:root{--bg:#fbf8f1;--panel:#ffffff;--ink:#14202b;--ink2:#4a5a68;--ink3:#7a8794;--line:#e4ddd0;--found:#0e8fa6;--applied:#b7791f;--rest:#b9c2ca;--gold:#9a6a12}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1622;--panel:#102031;--ink:#eef4f8;--ink2:#b3c4d1;--ink3:#7f95a6;--line:#1e3347;--found:#2a9fb5;--applied:#d08f22;--rest:#3c5266;--gold:#ffd27a}}
+:root[data-theme="dark"]{--bg:#0b1622;--panel:#102031;--ink:#eef4f8;--ink2:#b3c4d1;--ink3:#7f95a6;--line:#1e3347;--found:#2a9fb5;--applied:#d08f22;--rest:#3c5266;--gold:#ffd27a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:40px 16px 64px}
+.kicker{letter-spacing:.3em;text-transform:uppercase;font-size:12px;color:var(--gold);font-weight:700}
+h1{font-size:clamp(40px,8vw,72px);line-height:1;margin:.2em 0 .25em;font-weight:700}
+.lede{color:var(--ink2);max-width:62ch;margin:0}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:32px 0 12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.tile .label{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+.tile .num{font-size:clamp(56px,14vw,112px);font-weight:700;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums}
+.tile .note{color:var(--ink2);font-size:14px;margin-top:6px}
+.nothing{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:12px}
+.nothing p{margin:0}.nothing .big{font-size:clamp(22px,4vw,30px);font-weight:600}.nothing .sub{color:var(--ink2);margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:28px;font-variant-numeric:tabular-nums}.stat span{color:var(--ink3);font-size:13px}
+section{margin-top:40px}
+h2{font-size:22px;margin:0 0 4px}h2+p{color:var(--ink2);margin:0 0 14px;font-size:15px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;position:relative}
+.bars{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:8px 12px;align-items:center}
+.bars .name{font-size:14px;color:var(--ink2);text-align:right}
+.bars .track{position:relative;height:22px}
+.bars .bar{height:22px;border-radius:0 4px 4px 0;background:var(--rest);min-width:2px}
+.bars .bar.applied{background:var(--applied)}
+.bars .val{position:absolute;top:1px;font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;padding-left:6px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--ink2);margin-bottom:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+svg text{fill:var(--ink3);font:12px "Space Grotesk",system-ui,sans-serif}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .1s}
+details{margin-top:10px;font-size:14px;color:var(--ink2)}summary{cursor:pointer;min-height:32px}
+table{border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left}
+.built{list-style:none;margin:0;padding:0}.built li{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}.built li:last-child{border:0}
+.built time{color:var(--ink3);font-variant-numeric:tabular-nums;min-width:92px}.built a{color:var(--found)}
+.empty{color:var(--ink3)}
+footer{margin-top:48px;color:var(--ink3);font-size:13px}footer a{color:inherit}
+.theme{position:fixed;top:12px;right:12px;background:var(--panel);color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+@media (max-width:640px){main{padding-top:64px}.stats{grid-template-columns:1fr 1fr}.bars{grid-template-columns:110px 1fr}.bars .name{font-size:13px}}
+</style>
+</head>
+<body>
+<button class="theme" type="button" aria-label="Switch light or dark">◐</button>
+<main>
+  <div class="kicker">Charla in Orbit · a live scoreboard</div>
+  <h1>Hired vs Built</h1>
+  <p class="lede">I keep a spreadsheet of my job applications because I am the kind of person who makes a spreadsheet instead of having feelings. This page counts it, and the other column too: the things I build while I wait.</p>
+
+  <div class="score" aria-label="Scoreboard">
+    <div class="tile"><div class="label">Hired</div><div class="num" id="hired">–</div><div class="note">Needs someone to write back.</div></div>
+    <div class="tile"><div class="label">Built</div><div class="num" id="built">–</div><div class="note">Needs nobody's permission.</div></div>
+  </div>
+
+  <div class="nothing"><p class="big" id="nothing">The most common answer is nothing.</p><p class="sub" id="nothing-sub"></p></div>
+
+  <div class="stats">
+    <div class="stat"><b id="s-tracked">–</b><span>roles tracked</span></div>
+    <div class="stat"><b id="s-applied">–</b><span>applications sent</span></div>
+    <div class="stat"><b id="s-answered">–</b><span>answered</span></div>
+    <div class="stat"><b id="s-wait">–</b><span>days the oldest has waited</span></div>
+  </div>
+
+  <section>
+    <h2>Where every role stands</h2>
+    <p>Each role I've found, by its status today. Gold is the one I didn't design a column for: sent, and nothing back yet.</p>
+    <div class="chart"><div class="bars" id="status" role="img" aria-label="Roles by status"></div>
+      <details><summary>See these numbers as a table</summary><table id="status-table"></table></details></div>
+  </section>
+
+  <section>
+    <h2>Week by week</h2>
+    <p>Roles found and applications sent, by the week they happened.</p>
+    <div class="chart" id="weekly-wrap">
+      <div class="legend"><span><i style="background:var(--found)"></i>Roles found</span><span><i style="background:var(--applied)"></i>Applications sent</span></div>
+      <svg id="weekly" width="100%" height="240" role="img" aria-label="Roles found and applications sent, per week"></svg>
+      <div class="tip" id="tip"></div>
+      <details><summary>See these numbers as a table</summary><table id="weekly-table"></table></details>
+    </div>
+  </section>
+
+  <section>
+    <h2>Built</h2>
+    <p>The column I can actually move. Nobody has to write back for me to build something tonight.</p>
+    <div class="chart"><ul class="built" id="built-list"></ul></div>
+  </section>
+
+  <footer><p id="asof"></p><p>Counts only: no company, person or posting is named here. Made by <a href="https://www.instagram.com/charlainorbit/">@charlainorbit</a>.</p></footer>
+</main>
+<script>
+// Where the numbers come from: the "Public counts" tab of the tracker, published to the web as CSV (File > Share >
+// Publish to web > that tab only > CSV). Paste its link here. Until then the page shows data/snapshot.csv.
+const SHEET_CSV = ''
+
+const $ = id => document.getElementById(id)
+const nf = n => Number(n || 0).toLocaleString()
+function parseCSV(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'){r.push(c);rows.push(r);r=[];c=''}else if(ch!=='\r')c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
+// The tab is read by its labels, not by cell positions, so a moved row doesn't break the page.
+function read(rows){
+  const byLabel = l => { const r = rows.find(x => (x[0] || '').trim() === l); return r ? r[1] : '' }
+  const head = rows.find(x => x.includes('Week starting')) || [], hi = rows.indexOf(head)
+  const wc = head.indexOf('Week starting'), bc = head.indexOf('Built: date')
+  const below = rows.slice(hi + 1)
+  const weeks = wc < 0 ? [] : below.filter(x => x[wc]).map(x => ({ week: x[wc], found: +x[wc + 1] || 0, applied: +x[wc + 2] || 0 }))
+  const built = bc < 0 ? [] : below.filter(x => x[bc + 1]).map(x => ({ date: x[bc], what: x[bc + 1], link: x[bc + 2] }))
+  const STATUS = ['Found, not applied', 'Applied, no answer yet', 'Screening', 'Interviewing', 'Offer', 'Hired', 'Rejected', 'Declined to apply', 'Posting closed']
+  // The scoreboard rows come first on the tab, so "Hired" there is the score; the status row of the same name is below the header.
+  const statusRows = rows.slice(rows.findIndex(x => x[0] === 'Status') + 1)
+  const status = STATUS.map(name => ({ name, n: +((statusRows.find(x => x[0] === name) || [])[1] || 0) }))
+  return { hired: byLabel('Hired'), built: byLabel('Built'), status, weeks, builtList: built,
+    tracked: byLabel('Total roles tracked'), applied: byLabel('Applications sent'),
+    answered: byLabel('Answered (screening, interview, offer, hired or rejected)'),
+    wait: byLabel('Days the oldest unanswered application has waited'), asof: byLabel('As of') }
+}
+function render(d, live){
+  $('hired').textContent = nf(d.hired); $('built').textContent = nf(d.built)
+  const waiting = d.status.find(s => s.name === 'Applied, no answer yet').n
+  $('nothing-sub').textContent = `${nf(waiting)} of ${nf(d.applied)} applications haven't heard back. No email, no no. The oldest has waited ${nf(d.wait)} days.`
+  $('s-tracked').textContent = nf(d.tracked); $('s-applied').textContent = nf(d.applied); $('s-answered').textContent = nf(d.answered); $('s-wait').textContent = nf(d.wait)
+  // Status: one series, so one neutral colour, with the unanswered row in gold (the same gold as "applications sent" below).
+  const max = Math.max(1, ...d.status.map(s => s.n))
+  $('status').innerHTML = d.status.map(s => `<div class="name">${s.name}</div><div class="track" title="${s.name}: ${s.n}"><div class="bar${s.name === 'Applied, no answer yet' ? ' applied' : ''}" style="width:${(s.n / max) * 88}%"></div><span class="val" style="left:${(s.n / max) * 88}%">${nf(s.n)}</span></div>`).join('')
+  $('status-table').innerHTML = '<tr><th>Status</th><th>Roles</th></tr>' + d.status.map(s => `<tr><td>${s.name}</td><td>${nf(s.n)}</td></tr>`).join('')
+  weekly(d.weeks)
+  $('weekly-table').innerHTML = '<tr><th>Week starting</th><th>Roles found</th><th>Applications sent</th></tr>' + d.weeks.map(w => `<tr><td>${w.week}</td><td>${w.found}</td><td>${w.applied}</td></tr>`).join('')
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+  $('built-list').innerHTML = d.builtList.length ? d.builtList.map(b => `<li><time>${esc(b.date)}</time><span>${/^https:\/\//.test(b.link) ? `<a href="${esc(b.link)}" rel="noopener">${esc(b.what)}</a>` : esc(b.what)}</span></li>`).join('') : '<li class="empty">Nothing on the list yet. Tomorrow, how an idea gets into this column.</li>'
+  $('asof').textContent = `${live ? 'Live from my tracker' : 'From a saved copy of my tracker'}, as of ${d.asof}.`
+}
+// Grouped columns, one shared count axis (both series are counts of the same thing), 2px gap between the pair.
+function weekly(weeks){
+  const svg = $('weekly'), W = svg.clientWidth || 800, H = 240, L = 32, B = 28, T = 10
+  const max = Math.max(1, ...weeks.flatMap(w => [w.found, w.applied])), step = Math.ceil(max / 4)
+  const y = v => H - B - (v / (step * 4)) * (H - B - T), band = (W - L) / Math.max(1, weeks.length), bw = Math.max(3, Math.min(18, band / 2 - 4))
+  let s = ''
+  for (let i = 0; i <= 4; i++) s += `<line x1="${L}" x2="${W}" y1="${y(i * step)}" y2="${y(i * step)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(i * step) + 4}" text-anchor="end">${i * step}</text>`
+  weeks.forEach((w, i) => {
+    const cx = L + band * i + band / 2
+    for (const [k, v, dx] of [['found', w.found, -bw - 1], ['applied', w.applied, 1]]) {
+      const h = H - B - y(v)
+      if (v > 0) s += `<path d="M${cx + dx},${H - B} v${-h + 4} q0,-4 4,-4 h${bw - 8} q4,0 4,4 v${h - 4} z" fill="var(--${k})"/>`
+    }
+    s += `<rect x="${cx - band / 2}" y="${T}" width="${band}" height="${H - B - T}" fill="transparent" data-i="${i}"/>`
+    if (i % Math.ceil(weeks.length / 7) === 0) s += `<text x="${cx}" y="${H - 8}" text-anchor="middle">${w.week.slice(5)}</text>`
+  })
+  svg.innerHTML = s
+  const tip = $('tip'), wrap = $('weekly-wrap')
+  svg.onmousemove = e => { const i = e.target.dataset?.i; if (i == null) { tip.style.opacity = 0; return } const w = weeks[i], r = wrap.getBoundingClientRect()
+    tip.innerHTML = `Week of ${w.week}<br>${w.found} found · ${w.applied} sent`; tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 150) + 'px'; tip.style.top = (e.clientY - r.top - 40) + 'px'; tip.style.opacity = 1 }
+  svg.onmouseleave = () => { tip.style.opacity = 0 }
+}
+async function load(){
+  let text = null, live = false
+  if (SHEET_CSV) try { const r = await fetch(SHEET_CSV, { cache: 'no-store' }); if (r.ok) { text = await r.text(); live = true } } catch {}
+  if (!text) text = await (await fetch('data/snapshot.csv', { cache: 'no-store' })).text()
+  const d = read(parseCSV(text)); render(d, live); window.onresize = () => weekly(d.weeks)
+}
+load()
+const root = document.documentElement
+try { const t = localStorage.getItem('theme'); if (t) root.dataset.theme = t } catch {}
+document.querySelector('.theme').onclick = () => { const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; root.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('theme', root.dataset.theme) } catch {} }
+</script>
+</body>
+</html>
