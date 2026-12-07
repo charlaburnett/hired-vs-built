@@ -224,7 +224,7 @@ function weekly(weeks){
   svg.innerHTML = s
   const tip = $('tip'), wrap = $('weekly-wrap')
   svg.onmousemove = e => { const i = e.target.dataset?.i; if (i == null) { tip.style.opacity = 0; return } const w = weeks[i], r = wrap.getBoundingClientRect()
-    tip.innerHTML = `Week of ${w.week}<br>${w.found} found · ${w.applied} sent · ${w.built} finished`; tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 150) + 'px'; tip.style.top = (e.clientY - r.top - 40) + 'px'; tip.style.opacity = 1 }
+    tip.innerHTML = `Week of ${w.week}<br>${w.found} found · ${w.applied} sent · ${w.built} finished`; const x = e.clientX - r.left, tw = tip.offsetWidth; tip.style.left = Math.max(8, x + 12 + tw > r.width - 8 ? x - tw - 12 : x + 12) + 'px';   /* flips left near the edge, so it never runs off a phone screen */ tip.style.top = (e.clientY - r.top - 40) + 'px'; tip.style.opacity = 1 }
   svg.onmouseleave = () => { tip.style.opacity = 0 }
 }
 async function load(){
