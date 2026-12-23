@@ -139,10 +139,11 @@ header{position:relative;min-height:236px}
   </div>
 
   <section>
-    <h2>Where every role stands</h2>
-    <p>Each role I've found, by its status today. Gold is the one I didn't design a column for: sent, and nothing back yet.</p>
-    <div class="chart"><div class="bars" id="status" role="img" aria-label="Roles by status"></div>
-      <details><summary>See these numbers as a table</summary><table id="status-table"></table></details></div>
+    <h2>So far</h2>
+    <p>Everything that has ever happened, not just where each role sits today: a role that got to interviews and then closed still counts. Gold is the step most of them stop at: sent, and nothing back yet.</p>
+    <div class="chart"><div class="bars" id="status" role="img" aria-label="Totals so far"></div>
+      <details><summary>See these numbers as a table</summary><table id="status-table"></table></details>
+      <details><summary>Where every role stands today</summary><table id="today-table"></table></details></div>
   </section>
 
   <section>
@@ -187,7 +188,8 @@ function read(rows){
   return { hired: byLabel('Hired'), status, weeks,
     tracked: byLabel('Total roles tracked'), applied: byLabel('Applications sent'),
     answered: byLabel('Answered (screening, interview, offer, hired or rejected)'),
-    wait: byLabel('Days the oldest unanswered application has waited'), asof: byLabel('As of') }
+    wait: byLabel('Days the oldest unanswered application has waited'), asof: byLabel('As of'),
+    rolesInterviewed: byLabel('Roles interviewed for'), interviews: byLabel('Interviews so far'), offers: byLabel('Offers so far') }
 }
 function render(d, live, b){
   $('hired').textContent = nf(d.hired); $('built').textContent = nf(b.built)
@@ -196,9 +198,13 @@ function render(d, live, b){
   d.weeks = all.map(week => ({ week, found: (d.weeks.find(w => w.week === week) || {}).found || 0, applied: (d.weeks.find(w => w.week === week) || {}).applied || 0, built: (b.weeks.find(w => w.week === week) || {}).n || 0 }))
   $('s-tracked').textContent = nf(d.tracked); $('s-applied').textContent = nf(d.applied); $('s-answered').textContent = nf(d.answered); $('s-wait').textContent = nf(d.wait)
   // Status: one series, so one neutral colour, with the unanswered row in gold (the same gold as "applications sent" below).
-  const max = Math.max(1, ...d.status.map(s => s.n))
-  $('status').innerHTML = d.status.map(s => `<div class="name">${s.name}</div><div class="track" title="${s.name}: ${s.n}"><div class="bar${s.name === 'Applied, no answer yet' ? ' applied' : ''}" style="width:${(s.n / max) * 88}%"></div><span class="val" style="left:${(s.n / max) * 88}%">${nf(s.n)}</span></div>`).join('')
-  $('status-table').innerHTML = '<tr><th>Status</th><th>Roles</th></tr>' + d.status.map(s => `<tr><td>${s.name}</td><td>${nf(s.n)}</td></tr>`).join('')
+  // Totals ever, in the order things happen. "No answer yet" is the only one that's today's number, shown in gold.
+  const waiting = (d.status.find(s => s.name === 'Applied, no answer yet') || {}).n || 0
+  const steps = [['Roles tracked', d.tracked], ['Applications sent', d.applied], ['Sent, no answer yet', waiting, true], ['Answered', d.answered], ['Roles interviewed for', d.rolesInterviewed], ['Interviews', d.interviews], ['Offers', d.offers], ['Hired', d.hired]].map(([name, n, gold]) => ({ name, n: +n || 0, gold }))
+  const max = Math.max(1, ...steps.map(s => s.n))
+  $('status').innerHTML = steps.map(s => `<div class="name">${s.name}</div><div class="track" title="${s.name}: ${s.n}"><div class="bar${s.gold ? ' applied' : ''}" style="width:${(s.n / max) * 88}%"></div><span class="val" style="left:${(s.n / max) * 88}%">${nf(s.n)}</span></div>`).join('')
+  $('status-table').innerHTML = '<tr><th>So far</th><th>Count</th></tr>' + steps.map(s => `<tr><td>${s.name}</td><td>${nf(s.n)}</td></tr>`).join('')
+  $('today-table').innerHTML = '<tr><th>Status today</th><th>Roles</th></tr>' + d.status.map(s => `<tr><td>${s.name}</td><td>${nf(s.n)}</td></tr>`).join('')
   weekly(d.weeks)
   $('weekly-table').innerHTML = '<tr><th>Week starting</th><th>Roles found</th><th>Applications sent</th><th>Tickets finished</th></tr>' + d.weeks.map(w => `<tr><td>${w.week}</td><td>${w.found}</td><td>${w.applied}</td><td>${w.built}</td></tr>`).join('')
   const recent = b.weeks.slice(-1)[0]
